@@ -1,0 +1,287 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://casefile.dpi-a.com/format/0.1-draft/documento.schema.json",
+  "title": "Metadata of a document: documentos/<id>.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "identificador",
+    "expediente",
+    "tipo",
+    "titulo",
+    "emisor",
+    "fecha_emision",
+    "formato",
+    "archivo",
+    "hash",
+    "origen",
+    "firma",
+    "concierne_a",
+    "historial"
+  ],
+  "description": "Source: DS 10, arts. 12 to 14, 21 and 24.",
+  "properties": {
+    "identificador": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9-]{1,30}\\.[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "expediente": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9-]{1,30}\\.[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "tipo": {
+      "type": "string",
+      "description": "Type of document."
+    },
+    "titulo": {
+      "type": "string"
+    },
+    "emisor": {
+      "type": "object",
+      "required": [
+        "codigo",
+        "nombre"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "codigo": {
+          "type": "string",
+          "description": "Code of the body. Source: DS 10, art. 8."
+        },
+        "nombre": {
+          "type": "string"
+        }
+      }
+    },
+    "fecha_emision": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+      "description": "Date and time in UTC+00:00. Source: DS 10 of 2023, art. 9."
+    },
+    "folio": {
+      "type": "string",
+      "description": "Number given by the issuer."
+    },
+    "codigo_verificacion": {
+      "type": "string",
+      "description": "Verification code of the issuer. Source: DS 10, art. 2 no. 3."
+    },
+    "formato": {
+      "type": "string",
+      "description": "Media type of the file."
+    },
+    "archivo": {
+      "type": "string",
+      "description": "Path of the file inside the package."
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "origen": {
+      "enum": [
+        "creado",
+        "presentado",
+        "interoperabilidad",
+        "maquina"
+      ]
+    },
+    "interoperabilidad": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organismo_origen",
+        "servicio"
+      ],
+      "description": "Present when the document arrived from another body. Source: DS 10, art. 24.",
+      "properties": {
+        "organismo_origen": {
+          "type": "object",
+          "required": [
+            "codigo",
+            "nombre"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "codigo": {
+              "type": "string",
+              "description": "Code of the body. Source: DS 10, art. 8."
+            },
+            "nombre": {
+              "type": "string"
+            }
+          }
+        },
+        "servicio": {
+          "type": "string"
+        },
+        "solicitud": {
+          "type": "string",
+          "description": "The request this document answers. Ours (prototype D22)."
+        },
+        "autorizacion": {
+          "type": "string"
+        }
+      }
+    },
+    "firma": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requerida"
+      ],
+      "description": "Ours (ADR 0004, prototype D24 and D25).",
+      "properties": {
+        "requerida": {
+          "enum": [
+            "ninguna",
+            "simple",
+            "avanzada"
+          ],
+          "description": "The kind of signature the document needs. A document never mixes kinds."
+        },
+        "estado": {
+          "enum": [
+            "borrador",
+            "en_firma",
+            "firmado",
+            "retirado"
+          ],
+          "description": "Only when a signature is required. The three states of prototype D25; a document in signature or signed cannot change. 'retirado' marks a document withdrawn before it was signed: it stays in the case file and is never edited."
+        }
+      },
+      "if": {
+        "properties": {
+          "requerida": {
+            "enum": [
+              "simple",
+              "avanzada"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "requerida",
+          "estado"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "estado"
+          ]
+        }
+      }
+    },
+    "historial": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Every state of the document with the hash of the file at that moment. Ours (prototype D25).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "estado",
+          "hash",
+          "en",
+          "por"
+        ],
+        "properties": {
+          "estado": {
+            "enum": [
+              "incorporado",
+              "borrador",
+              "en_firma",
+              "firmado",
+              "retirado"
+            ]
+          },
+          "hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "en": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+            "description": "Date and time in UTC+00:00. Source: DS 10 of 2023, art. 9."
+          },
+          "por": {
+            "type": "object",
+            "required": [
+              "tipo",
+              "identificador",
+              "nombre"
+            ],
+            "additionalProperties": false,
+            "description": "Who acted: a person or a system. Source: DS 10, art. 34.",
+            "properties": {
+              "tipo": {
+                "enum": [
+                  "funcionario",
+                  "interesado",
+                  "maquina",
+                  "organismo"
+                ]
+              },
+              "identificador": {
+                "type": "string"
+              },
+              "nombre": {
+                "type": "string"
+              },
+              "organismo": {
+                "type": "string",
+                "description": "Code of the actor's body."
+              }
+            }
+          }
+        }
+      }
+    },
+    "concierne_a": {
+      "type": "object",
+      "required": [
+        "nadie_en_particular",
+        "personas"
+      ],
+      "additionalProperties": false,
+      "description": "Whom the case file or document concerns, asked at creation. Ours (prototype D35).",
+      "properties": {
+        "nadie_en_particular": {
+          "type": "boolean"
+        },
+        "personas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "identificador",
+              "nombre",
+              "relacion"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "identificador": {
+                "type": "string"
+              },
+              "nombre": {
+                "type": "string"
+              },
+              "relacion": {
+                "enum": [
+                  "para",
+                  "en_representacion_de"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "reservado": {
+      "type": "boolean",
+      "description": "Source: DS 10, art. 37."
+    }
+  }
+}

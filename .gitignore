@@ -1,0 +1,10 @@
+# Local packages and everything the prototype writes when it runs
+.venv/
+node_modules/
+var/
+staticfiles/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+manager/static/app/
+web/test-results/

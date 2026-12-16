@@ -1,0 +1,10 @@
+.venv
+**/node_modules
+var
+**/__pycache__
+**/*.egg-info
+**/.pytest_cache
+manager/static/app
+manager/staticfiles
+web/test-results
+.git

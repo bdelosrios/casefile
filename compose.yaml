@@ -1,0 +1,20 @@
+# The whole demonstration in one container, with SQLite and invented data.
+# For the shape of a deployment, see compose.services.yaml.
+#   docker compose up --build
+# Then open http://127.0.0.1:8000
+services:
+  demo:
+    build: .
+    environment:
+      SERVICE: demo
+      DEMO_HOST: 0.0.0.0
+      DJANGO_DEBUG: "1"
+    ports:
+      - "8000:8000"
+      - "8001:8001"
+      - "8002:8002"
+      - "8003:8003"
+    volumes:
+      - demo-data:/data
+volumes:
+  demo-data:

@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://casefile.dpi-a.com/format/procedimiento-0.1-draft.schema.json",
+  "title": "Procedure file: a procedure written as data",
+  "description": "The project's own format (companion CD5). Written by a person or proposed by an assistant from a legal text; published by an official.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formato",
+    "codigo",
+    "nombre",
+    "requisitos"
+  ],
+  "properties": {
+    "formato": {
+      "const": "procedimiento-0.1-draft"
+    },
+    "codigo": {
+      "type": "string",
+      "description": "Code of the procedure in the body; the State's catalogue code when there is one.",
+      "minLength": 1
+    },
+    "nombre": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resumen": {
+      "type": "string"
+    },
+    "pasos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nombre",
+          "quien"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 1
+          },
+          "quien": {
+            "type": "string",
+            "description": "Who acts: the interested party, a unit, another body.",
+            "minLength": 1
+          },
+          "plazo": {
+            "type": "string"
+          },
+          "cita": {
+            "type": "object",
+            "required": [
+              "fuente",
+              "texto"
+            ],
+            "additionalProperties": false,
+            "description": "Where it comes from: the identifier of a legal source and a passage quoted word for word. A quote that is not found in the source is rejected.",
+            "properties": {
+              "fuente": {
+                "type": "string",
+                "minLength": 1
+              },
+              "texto": {
+                "type": "string",
+                "minLength": 8
+              },
+              "articulo": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "requisitos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nombre",
+          "documento",
+          "cita"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 1
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "condicion": {
+            "type": "string",
+            "description": "When present, the requirement applies only if this is true of the case; an official answers it."
+          },
+          "paso": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Optional. The identifier of the step of this procedure in which the requirement is asked for or checked. It must be one of `pasos`."
+          },
+          "documento": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tipo",
+              "quien_lo_aporta"
+            ],
+            "properties": {
+              "tipo": {
+                "type": "string",
+                "description": "Type of the document that proves the requirement, as documents are typed in the case file.",
+                "minLength": 1
+              },
+              "quien_lo_aporta": {
+                "enum": [
+                  "interesado",
+                  "organismo",
+                  "otro_organismo"
+                ]
+              },
+              "firma": {
+                "enum": [
+                  "ninguna",
+                  "simple",
+                  "avanzada"
+                ],
+                "description": "The kind of signature the document needs."
+              }
+            }
+          },
+          "cita": {
+            "type": "object",
+            "required": [
+              "fuente",
+              "texto"
+            ],
+            "additionalProperties": false,
+            "description": "Where it comes from: the identifier of a legal source and a passage quoted word for word. A quote that is not found in the source is rejected.",
+            "properties": {
+              "fuente": {
+                "type": "string",
+                "minLength": 1
+              },
+              "texto": {
+                "type": "string",
+                "minLength": 8
+              },
+              "articulo": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "no_se_puede_exigir": {
+      "type": "array",
+      "description": "What the norm forbids the body to ask for.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nombre",
+          "cita"
+        ],
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cita": {
+            "type": "object",
+            "required": [
+              "fuente",
+              "texto"
+            ],
+            "additionalProperties": false,
+            "description": "Where it comes from: the identifier of a legal source and a passage quoted word for word. A quote that is not found in the source is rejected.",
+            "properties": {
+              "fuente": {
+                "type": "string",
+                "minLength": 1
+              },
+              "texto": {
+                "type": "string",
+                "minLength": 8
+              },
+              "articulo": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "vacios": {
+      "type": "array",
+      "description": "What the legal text leaves unanswered and someone should decide: the assistant's recommendations.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asunto",
+          "explicacion"
+        ],
+        "properties": {
+          "asunto": {
+            "type": "string",
+            "minLength": 1
+          },
+          "explicacion": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

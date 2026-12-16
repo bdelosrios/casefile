@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="{{ LANG_TAG }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ T.title }}</title>
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; background: #f6f3ee; color: #22201c; margin: 0; }
+  header { background: #7a2e1d; color: #fff; padding: 1rem 1.5rem; }
+  header h1 { margin: 0; font-size: 1.3rem; } header p { margin: .3rem 0 0; font-size: .9rem; opacity: .9; }
+  .notice { background: #fdecc8; padding: .4rem 1.5rem; font-size: .85rem; }
+  main { max-width: 960px; margin: 1.5rem auto; padding: 0 1rem; }
+  section { background: #fff; border: 1px solid #ddd5c8; border-radius: 6px; padding: 1.2rem; margin-bottom: 1.2rem; }
+  h2 { font-size: 1.1rem; margin-top: 0; } h3 { font-size: 1rem; margin-bottom: .2rem; }
+  label { display: block; font-size: .85rem; margin-top: .6rem; }
+  input[type=text], input[type=password] { padding: .5rem; width: 16rem; max-width: 100%; border: 1px solid #a89f90; border-radius: 4px; font-size: 1rem; }
+  button { padding: .45rem .9rem; border: 1px solid #7a2e1d; background: #7a2e1d; color: #fff; border-radius: 4px; font-size: .95rem; cursor: pointer; margin-top: .7rem; }
+  button.plain { background: #fff; color: #7a2e1d; margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; } th, td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid #e6dfd3; vertical-align: top; }
+  .muted { color: #6b6457; font-size: .85rem; } .error { color: #a12a16; } .ok { color: #1f6f43; }
+  .file { border-top: 1px solid #e6dfd3; padding-top: .7rem; margin-top: .7rem; } code { font-size: .8rem; word-break: break-all; }
+  [hidden] { display: none !important; }
+  header { position: relative; } .lang { position: absolute; top: .8rem; right: 1.5rem; display: flex; gap: .3rem; }
+  .lang button { margin: 0; padding: .2rem .6rem; background: transparent; border: 1px solid rgba(255,255,255,.45); color: #fff; font-size: .8rem; }
+  .lang button[aria-current] { background: #fff; color: #7a2e1d; }
+  header p { max-width: 46rem; }
+</style>
+</head>
+<body>
+<header><h1>{{ T.title }}</h1><p>{{ T.what }}</p><nav class="lang" aria-label="{{ T.language }}"><button type="button" data-lang="en" lang="en">{{ T.language_en }}</button><button type="button" data-lang="es" lang="es">{{ T.language_es }}</button></nav></header>
+<div class="notice">{{ T.sample_notice }}</div>
+<main>
+  <section>
+    <h2>{{ T.desk_title }}</h2>
+    <p>{{ T.desk_intro }}</p>
+    <form id="login">
+      <p class="muted">{{ T.login_note }} {{ T.sample }}</p>
+      <label for="identifier">{{ T.identifier }}</label><input type="text" id="identifier" autocomplete="username">
+      <label for="password">{{ T.password }}</label><input type="password" id="password" autocomplete="current-password">
+      <div><button type="submit" data-test="resident-enter">{{ T.enter }}</button></div>
+      <p class="error" id="login-error" hidden>{{ T.bad_credentials }}</p>
+    </form>
+    <div id="desk" hidden>
+      <p><strong>{{ T.hello }} <span id="name" data-test="resident-name"></span></strong> <button class="plain" id="leave">{{ T.leave }}</button></p>
+      <h3>{{ T.case_files }}</h3>
+      <p class="muted">{{ T.open_note }}</p>
+      <div id="case-files" data-test="resident-case-files"></div>
+      <h3 style="margin-top: 1.2rem">{{ T.accesses }}</h3>
+      <div id="accesses" data-test="resident-accesses"></div>
+    </div>
+  </section>
+  <section>
+    <h2>{{ T.validator_title }}</h2>
+    <p>{{ T.validator_intro }}</p>
+    <input type="file" id="package" accept=".zip,application/zip"> <button class="plain" id="validate" data-test="validate">{{ T.validate }}</button>
+    <div id="verdict" data-test="verdict"></div>
+  </section>
+  <section>
+    <h2>{{ T.members_title }}</h2>
+    <table><tbody>{% for member in members %}<tr><td>{{ member.name }}</td><td class="muted">{{ T.system }}: {{ member.system }}</td><td><code>{{ member.code }}</code></td></tr>{% endfor %}</tbody></table>
+  </section>
+</main>
+{{ T|json_script:"strings" }}
+<script>
+const T = JSON.parse(document.getElementById('strings').textContent)
+const $ = (id) => document.getElementById(id)
+let token = sessionStorage.getItem('resident-token')
+const when = (iso) => new Date(iso).toLocaleString('{{ DATE_TAG }}', { dateStyle: 'short', timeStyle: 'short' })
+function element(tag, text, attributes = {}) {
+  const node = document.createElement(tag)
+  if (text != null) node.textContent = text
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value)
+  return node
+}
+async function get(path) {
+  const answer = await fetch(path, { headers: { Authorization: `Bearer ${token}` } })
+  if (answer.status === 401) { leave(); throw new Error('login') }
+  return answer
+}
+function leave() {
+  token = null
+  sessionStorage.removeItem('resident-token')
+  $('desk').hidden = true
+  $('login').hidden = false
+}
+async function openDocument(uid, button) {
+  button.disabled = true
+  try {
+    const answer = await get(`/me/documents/${encodeURIComponent(uid)}`)
+    if (!answer.ok) { button.after(element('span', ` ${T.holder_unreachable}`, { class: 'error' })); return }
+    window.open(URL.createObjectURL(await answer.blob()), '_blank')
+    await show()
+  } finally { button.disabled = false }
+}
+async function show() {
+  const files = (await (await get('/me/case-files')).json()).case_files
+  const accesses = (await (await get('/me/accesses')).json()).accesses
+  $('login').hidden = true
+  $('desk').hidden = false
+  $('name').textContent = sessionStorage.getItem('resident-name') || ''
+  const list = $('case-files')
+  list.replaceChildren()
+  if (!files.length) list.append(element('p', T.no_case_files, { class: 'muted' }))
+  for (const file of files) {
+    const box = element('div', null, { class: 'file' })
+    box.append(element('strong', `${file.procedure} · ${file.iuie}`))
+    box.append(element('div', `${T.held_by} ${file.holder} · ${file.relations.map((r) => T['relation_' + r] || r).join(', ')}`, { class: 'muted' }))
+    box.append(element('code', file.uid))
+    if (!file.documents.length) box.append(element('p', T.no_documents, { class: 'muted' }))
+    const table = element('table')
+    for (const document_ of file.documents) {
+      const row = element('tr')
+      row.append(element('td', document_.type))
+      row.append(element('td', T['state_' + document_.state] || document_.state))
+      row.append(element('td', document_.relations.map((r) => T['relation_' + r] || r).join(', '), { class: 'muted' }))
+      const cell = element('td')
+      const button = element('button', T.open, { class: 'plain', 'data-test': 'resident-open' })
+      button.addEventListener('click', () => openDocument(document_.uid, button))
+      cell.append(button)
+      row.append(cell)
+      table.append(row)
+    }
+    box.append(table)
+    list.append(box)
+  }
+  const log = $('accesses')
+  log.replaceChildren()
+  if (!accesses.length) { log.append(element('p', T.no_accesses, { class: 'muted' })); return }
+  const table = element('table')
+  const head = element('tr')
+  for (const title of [T.when, T.body, T.official, T.purpose, T.result]) head.append(element('th', title))
+  table.append(head)
+  for (const access of accesses) {
+    const row = element('tr')
+    for (const text of [when(access.at), access.body, access.official, access.purpose, T['result_' + access.result] || access.result]) row.append(element('td', text))
+    table.append(row)
+  }
+  log.append(table)
+}
+$('login').addEventListener('submit', async (event) => {
+  event.preventDefault()
+  const answer = await fetch('/me/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ identifier: $('identifier').value, password: $('password').value }) })
+  $('login-error').hidden = answer.ok
+  if (!answer.ok) return
+  const data = await answer.json()
+  token = data.token
+  sessionStorage.setItem('resident-token', token)
+  sessionStorage.setItem('resident-name', data.name)
+  show()
+})
+$('leave').addEventListener('click', leave)
+$('validate').addEventListener('click', async () => {
+  const file = $('package').files[0]
+  if (!file) return
+  const answer = await fetch('/validate', { method: 'POST', body: file })
+  const data = await answer.json()
+  const box = $('verdict')
+  box.replaceChildren()
+  if (answer.status === 400) { box.append(element('p', data.message || T.not_a_package, { class: 'error' })); return }
+  box.append(element('p', data.summary, { class: data.ok ? 'ok' : 'error' }))
+  if (data.case_file) box.append(element('code', data.case_file))
+  if (data.problems.length) {
+    const list = element('ul')
+    for (const problem of data.problems) list.append(element('li', `${problem.rule}: ${problem.message}${problem.file ? ` (${problem.file})` : ''}`))
+    box.append(element('p', T.problems), list)
+  }
+})
+if (token) show().catch(() => {})
+</script>
+<script>
+// The language is one cookie, shared by the services of the demonstration.
+document.querySelectorAll('[data-lang]').forEach((button) => {
+  if (button.dataset.lang === '{{ LANG }}') button.setAttribute('aria-current', 'true')
+  button.addEventListener('click', () => {
+    document.cookie = `lang=${button.dataset.lang}; path=/; max-age=31536000; samesite=lax`
+    location.replace(location.href)
+  })
+})
+</script>
+</body>
+</html>

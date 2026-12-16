@@ -1,0 +1,25 @@
+{% extends "page.html" %}
+{% block title %}{{ T.page_consent_title }}{% endblock %}
+{% block content %}
+<h1>{{ T.page_consent_title }}</h1>
+{% if error %}
+  <p class="error">{{ error.error }}: {{ error.description }}</p>
+{% elif not may_connect %}
+  <p class="error">{{ T.page_consent_not_allowed }}</p>
+{% else %}
+<form method="post">{% csrf_token %}
+  {% for field in form %}{% if field.is_hidden %}{{ field }}{% endif %}{% endfor %}
+  <p>{{ T.page_consent_intro }}</p>
+  <p>{{ T.page_consent_client }} <code>{{ client_host }}</code><br>
+     {{ T.page_consent_redirect }} <code>{{ redirect_host }}</code></p>
+  <p><strong>{{ T.page_consent_what }}</strong></p>
+  <ul><li>{{ T.page_consent_1 }}</li><li>{{ T.page_consent_2 }}</li><li>{{ T.page_consent_3 }}</li></ul>
+  <p>{{ T.page_consent_as }} <strong>{{ request.user.full_name }}</strong> ({{ request.user.body.name }})</p>
+  {{ form.non_field_errors }}
+  <div class="actions">
+    <input type="submit" value="{{ T.page_consent_cancel }}">
+    <input type="submit" class="primary" name="allow" value="{{ T.page_consent_allow }}">
+  </div>
+</form>
+{% endif %}
+{% endblock %}

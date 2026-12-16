@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://casefile.dpi-a.com/format/0.1-draft/indice.schema.json",
+  "title": "Electronic index: indice.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "expediente",
+    "entradas"
+  ],
+  "description": "Source: DS 10, arts. 19 no. 2, 20, 22 and 23; guide, group 6.",
+  "properties": {
+    "expediente": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9-]{1,30}\\.[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "entradas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numero",
+          "tipo",
+          "documento",
+          "hash",
+          "incorporado_en",
+          "incorporado_por"
+        ],
+        "properties": {
+          "numero": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Order of incorporation, never renumbered. Source: DS 10, art. 20."
+          },
+          "tipo": {
+            "enum": [
+              "documento",
+              "enlace",
+              "expediente_vinculado"
+            ],
+            "description": "Source: DS 10, art. 23. Only 'documento' is used in 0.1-draft."
+          },
+          "documento": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9-]{1,30}\\.[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Identifier of the document, unique across the State. Ours (ADR 0005)."
+          },
+          "hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "SHA-256 of the document's file in its current state; definitive once the document is signed. Ours (prototype D25)."
+          },
+          "incorporado_en": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+            "description": "Date and time in UTC+00:00. Source: DS 10 of 2023, art. 9."
+          },
+          "incorporado_por": {
+            "type": "object",
+            "required": [
+              "tipo",
+              "identificador",
+              "nombre"
+            ],
+            "additionalProperties": false,
+            "description": "Who acted: a person or a system. Source: DS 10, art. 34.",
+            "properties": {
+              "tipo": {
+                "enum": [
+                  "funcionario",
+                  "interesado",
+                  "maquina",
+                  "organismo"
+                ]
+              },
+              "identificador": {
+                "type": "string"
+              },
+              "nombre": {
+                "type": "string"
+              },
+              "organismo": {
+                "type": "string",
+                "description": "Code of the actor's body."
+              }
+            }
+          },
+          "subcarpeta": {
+            "type": "string",
+            "description": "Source: guide, MGDEE6_5 to 6_7."
+          }
+        }
+      }
+    }
+  }
+}

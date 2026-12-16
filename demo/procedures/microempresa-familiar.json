@@ -1,0 +1,145 @@
+{
+  "formato": "procedimiento-0.1-draft",
+  "codigo": "MUESTRA-MEF-001",
+  "nombre": "Patente de microempresa familiar",
+  "resumen": "Inscripción en el registro municipal de microempresas familiares y patente para funcionar en la casa habitación. Versión de muestra, simplificada para la demostración.",
+  "pasos": [
+    {
+      "id": "P1",
+      "nombre": "Recibir el formulario con la declaración jurada",
+      "quien": "Rentas y patentes"
+    },
+    {
+      "id": "P2",
+      "nombre": "Inscribir en el registro de microempresas familiares",
+      "quien": "Rentas y patentes",
+      "cita": {
+        "fuente": "decreto-102-2002",
+        "articulo": "3",
+        "texto": "deberá inscribirse en un registro de microempresas familiares que deberá llevar cada municipalidad"
+      }
+    },
+    {
+      "id": "P3",
+      "nombre": "Informar y proponer la patente",
+      "quien": "Rentas y patentes"
+    },
+    {
+      "id": "P4",
+      "nombre": "Otorgar la patente y la autorización para funcionar",
+      "quien": "Municipalidad",
+      "cita": {
+        "fuente": "decreto-102-2002",
+        "articulo": "4",
+        "texto": "Para otorgar la patente, así como la autorización para funcionar en la casa habitación familiar"
+      }
+    }
+  ],
+  "requisitos": [
+    {
+      "id": "R1",
+      "nombre": "Formulario de inscripción con la individualización del microempresario",
+      "descripcion": "Identidad y rol único tributario, ubicación de la casa habitación y actividad o giro principal.",
+      "paso": "P1",
+      "documento": {
+        "tipo": "formulario_inscripcion",
+        "quien_lo_aporta": "interesado",
+        "firma": "ninguna"
+      },
+      "cita": {
+        "fuente": "decreto-102-2002",
+        "articulo": "3 a)",
+        "texto": "Individualización del microempresario, señalando la identidad y rol único tributario del peticionario, la ubicación precisa de la casa habitación familiar en que se desarrollará la actividad"
+      }
+    },
+    {
+      "id": "R2",
+      "nombre": "Declaración jurada simple",
+      "descripcion": "Va en el mismo formulario. Seis menciones: capital propio, actividad en la casa habitación, no más de cinco trabajadores extraños, activos productivos hasta 1.000 UF, legítimo ocupante, no produce contaminación.",
+      "paso": "P1",
+      "documento": {
+        "tipo": "formulario_inscripcion",
+        "quien_lo_aporta": "interesado",
+        "firma": "ninguna"
+      },
+      "cita": {
+        "fuente": "decreto-102-2002",
+        "articulo": "3 b)",
+        "texto": "Una declaración jurada simple que contenga las siguientes menciones"
+      }
+    },
+    {
+      "id": "R3",
+      "nombre": "Autorización del comité de administración del condominio",
+      "condicion": "La vivienda es una unidad de un condominio",
+      "paso": "P1",
+      "documento": {
+        "tipo": "autorizacion_condominio",
+        "quien_lo_aporta": "interesado",
+        "firma": "ninguna"
+      },
+      "cita": {
+        "fuente": "decreto-102-2002",
+        "articulo": "3 c)",
+        "texto": "Si la vivienda en que desarrolla la actividad empresarial es una unidad que integra un condominio, deberá aportar la autorización dada por el comité de administración respectivo"
+      }
+    },
+    {
+      "id": "R4",
+      "nombre": "Autorización sanitaria de alimentos",
+      "condicion": "La actividad está sujeta al Reglamento Sanitario de los Alimentos",
+      "descripcion": "En la muestra, la municipalidad la pide a la autoridad sanitaria a través del nodo en vez de pedírsela a la persona.",
+      "paso": "P3",
+      "documento": {
+        "tipo": "informe_sanitario",
+        "quien_lo_aporta": "otro_organismo",
+        "firma": "simple"
+      },
+      "cita": {
+        "fuente": "decreto-102-2002",
+        "articulo": "4",
+        "texto": "excepto las limitaciones o autorizaciones dispuestas en el decreto supremo Nº 977, de 1997, del Ministerio de Salud"
+      }
+    }
+  ],
+  "no_se_puede_exigir": [
+    {
+      "nombre": "Zonificación comercial o industrial",
+      "cita": {
+        "fuente": "decreto-102-2002",
+        "articulo": "4",
+        "texto": "la municipalidad no considerará las limitaciones relativas a la zonificación comercial o industrial que contemplen las respectivas ordenanzas municipales"
+      }
+    },
+    {
+      "nombre": "Otras autorizaciones previas que afecten al inmueble",
+      "cita": {
+        "fuente": "dl-3063-1979",
+        "articulo": "26",
+        "texto": "Las limitaciones y autorizaciones señaladas no se aplicarán a la microempresa familiar"
+      }
+    },
+    {
+      "nombre": "Cualquier cobro distinto del valor de la patente",
+      "cita": {
+        "fuente": "dl-3063-1979",
+        "articulo": "29",
+        "texto": "quedando, por tanto, prohibido cualquier cobro distinto del valor fijado en el artículo 24"
+      }
+    }
+  ],
+  "vacios": [
+    {
+      "asunto": "Plazo",
+      "explicacion": "Los textos leídos no fijan un plazo en días propio de este trámite."
+    },
+    {
+      "asunto": "Quién firma la patente",
+      "explicacion": "Los textos dicen solo «la municipalidad»."
+    },
+    {
+      "asunto": "Actividades peligrosas o molestas",
+      "explicacion": "La exclusión no tiene documento que la acredite ni quién la evalúe; la declaración jurada cubre solo que la actividad no produce contaminación."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "_": "Invented data for the demonstration. No person, body, code or number here is real.",
+  "bodies": {
+    "town": {"code": "MUN-99001", "name": "Municipalidad de Valle Ejemplo (inventada)",
+             "system": "Gestor de expedientes abierto", "units": ["Rentas y patentes", "Obras"]},
+    "health": {"code": "SSA-99002", "name": "Autoridad Sanitaria de Ejemplo (inventada)",
+               "system": "Segundo sistema (otro software)"}
+  },
+  "password": "muestra-2026-demo",
+  "officials": [
+    {"username": "carla", "name": "Carla Méndez Inventada", "person_id": "SIM-0000101", "role": "official", "units": ["Rentas y patentes"]},
+    {"username": "jorge", "name": "Jorge Peña Inventado", "person_id": "SIM-0000102", "role": "official", "units": ["Rentas y patentes"]},
+    {"username": "olga", "name": "Olga Ríos Inventada", "person_id": "SIM-0000103", "role": "official", "units": ["Obras"]},
+    {"username": "admin", "name": "Ana Vidal Inventada", "person_id": "SIM-0000100", "role": "admin", "units": []}
+  ],
+  "health_official": {"username": "pedro", "name": "Pedro Rojas Inventado", "person_id": "SIM-0000201"},
+  "residents": [
+    {"identifier": "SIM-0000001", "name": "Rosa Fuentes Inventada"},
+    {"identifier": "SIM-0000002", "name": "Luis Araya Inventado"}
+  ],
+  "service_account": {"name": "Lector automático de muestra"}
+}

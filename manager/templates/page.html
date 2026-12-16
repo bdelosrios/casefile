@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="{{ LANG_TAG }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %}</title>
+<style>
+  /* The same look as the manager's screens (web/src/theme.js), without its typeface file. */
+  :root { --primary: #15506b; --on-surface: #1c1b19; --muted: #4a473f; --outline: #7b776d; --outline-variant: #ccc7bb;
+          --background: #f3f1ec; --error: #b3261e; --notice: #fae6b8; --on-notice: #4a2c00; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--background); color: var(--on-surface);
+         margin: 0; padding: 0 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  main { max-width: 30rem; margin: 8vh auto; background: #fff; padding: 2.25rem; border-radius: 28px; }
+  h1 { font-size: 1.625rem; font-weight: 400; line-height: 2.125rem; letter-spacing: -0.01em; margin: 0 0 1.25rem; }
+  label { display: block; margin: 1rem 0 .35rem; font-size: .875rem; font-weight: 500; color: var(--muted); }
+  input[type=text], input[type=password] { width: 100%; padding: .75rem .9rem; border: 1px solid var(--outline);
+         border-radius: 8px; font: inherit; color: inherit; background: #fff; }
+  input[type=text]:focus, input[type=password]:focus { outline: 2px solid var(--primary); outline-offset: -1px; border-color: var(--primary); }
+  .actions { margin-top: 1.75rem; display: flex; gap: .5rem; justify-content: flex-end; }
+  button, input[type=submit] { height: 40px; padding: 0 1.4rem; border-radius: 999px; border: 1px solid var(--outline-variant);
+         background: #fff; color: var(--primary); font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer; }
+  button:hover, input[type=submit]:hover { background: var(--background); }
+  .primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .primary:hover { background: #104259; }
+  button:focus-visible, input[type=submit]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  ul { padding-left: 1.25rem; } li { margin: .25rem 0; }
+  .error { color: var(--error); }
+  .muted { width: fit-content; margin: 1.75rem 0 0; padding: .45rem .9rem; border-radius: 14px; background: var(--notice);
+           color: var(--on-notice); font-size: .8125rem; }
+  .lang { display: flex; justify-content: flex-end; gap: .25rem; margin: -1rem -1rem .75rem 0; }
+  .lang button { height: 28px; padding: 0 .7rem; border: 0; background: transparent; color: var(--muted); font-size: .8125rem; }
+  .lang button[aria-current] { background: var(--background); color: var(--on-surface); }
+  code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: .8125em; background: var(--background);
+         padding: .15rem .4rem; border-radius: 6px; word-break: break-all; }
+</style>
+</head>
+<body><main><nav class="lang" aria-label="{{ T.page_language }}"><button type="button" data-lang="en" lang="en">{{ T.page_language_en }}</button><button type="button" data-lang="es" lang="es">{{ T.page_language_es }}</button></nav>
+{% block content %}{% endblock %}
+<p class="muted">{{ T.page_sample_notice }}</p></main>
+<script>
+// The language is one cookie, shared by the services of the demonstration.
+document.querySelectorAll('[data-lang]').forEach((button) => {
+  if (button.dataset.lang === '{{ LANG }}') button.setAttribute('aria-current', 'true')
+  button.addEventListener('click', () => {
+    document.cookie = `lang=${button.dataset.lang}; path=/; max-age=31536000; samesite=lax`
+    location.replace(location.href)
+  })
+})
+</script>
+</body>
+</html>

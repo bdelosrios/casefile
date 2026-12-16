@@ -1,0 +1,49 @@
+# The proxy in front of the four services (prototype D41): one public name
+# each, HTTPS with certificates Caddy obtains and renews by itself, and
+# nothing else reachable from outside.
+#
+# The names and the certificate mode come from var/deploy/proxy.env, written
+# by scripts/deploy_config.py:
+#   MANAGER_HOST, NODE_HOST, SIGNING_HOST, SECOND_HOST   the four public names
+#   CADDY_TLS    an e-mail address (certificates from Let's Encrypt, which
+#                writes to it before one expires) or "internal" (Caddy's own
+#                authority, for a trial on one machine)
+
+(service) {
+	tls {$CADDY_TLS}
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		-Server
+	}
+	# A signed PDF or a package can be large; the services set their own limits.
+	request_body {
+		max_size 60MB
+	}
+}
+
+{$MANAGER_HOST} {
+	import service
+	reverse_proxy manager:8080
+}
+
+{$NODE_HOST} {
+	import service
+	reverse_proxy node:8080
+}
+
+{$SIGNING_HOST} {
+	import service
+	reverse_proxy signing:8080
+}
+
+{$SECOND_HOST} {
+	import service
+	reverse_proxy second:8080
+}
+
+# Other sites of the same machine, such as a page for the domain itself
+# (prototype D42): one file each in var/deploy/sites/. See www.caddy.example.
+import /etc/caddy/sites/*.caddy

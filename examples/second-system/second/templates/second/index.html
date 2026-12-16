@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="{{ LANG_TAG }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ T.title }} · {{ body_name }}</title>
+<style>
+  body { font-family: 'Courier New', monospace; background: #101418; color: #d7e0e8; margin: 0; }
+  header { border-bottom: 2px solid #35c28e; padding: .8rem 1.2rem; display: flex; gap: 1rem; align-items: baseline; }
+  header h1 { margin: 0; font-size: 1.1rem; color: #35c28e; } .notice { background: #2a2413; color: #f1d27a; padding: .4rem 1.2rem; font-size: .8rem; }
+  main { max-width: 1000px; margin: 1.2rem auto; padding: 0 1rem; } section { border: 1px solid #2c3640; padding: 1rem; margin-bottom: 1rem; }
+  h2 { font-size: 1rem; margin-top: 0; color: #9fd8c2; }
+  input, textarea { background: #0b0e11; color: #d7e0e8; border: 1px solid #44525f; padding: .45rem; font-family: inherit; font-size: .95rem; width: 100%; box-sizing: border-box; }
+  label { display: block; font-size: .8rem; margin-top: .6rem; } button { background: #35c28e; color: #06110c; border: 0; padding: .45rem .9rem; font-family: inherit; font-weight: bold; cursor: pointer; margin-top: .6rem; }
+  button.plain { background: transparent; color: #35c28e; border: 1px solid #35c28e; margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; } th, td { text-align: left; padding: .4rem; border-bottom: 1px solid #2c3640; vertical-align: top; }
+  .muted { color: #8496a6; font-size: .8rem; } .error { color: #ff8b7a; } .ok { color: #35c28e; } [hidden] { display: none !important; }
+  .lang { display: flex; gap: .3rem; } .lang button { margin: 0; padding: .15rem .5rem; background: transparent; color: #8496a6; border: 1px solid #44525f; font-weight: normal; font-size: .8rem; }
+  .lang button[aria-current] { color: #35c28e; border-color: #35c28e; }
+</style>
+</head>
+<body>
+<header><h1>{{ T.title }}</h1><span>{{ body_name }}</span><span style="flex: 1"></span><nav class="lang" aria-label="{{ T.language }}"><button type="button" data-lang="en" lang="en">{{ T.language_en }}</button><button type="button" data-lang="es" lang="es">{{ T.language_es }}</button></nav><span id="who" data-test="second-user"></span><button class="plain" id="leave" hidden>{{ T.leave }}</button></header>
+<div class="notice">{{ T.sample_notice }}</div>
+<main>
+  <section id="login-box">
+    <form id="login">
+      <p class="muted">{{ T.sample }}</p>
+      <label for="username">{{ T.username }}</label><input id="username" autocomplete="username" style="max-width: 18rem">
+      <label for="password">{{ T.password }}</label><input id="password" type="password" autocomplete="current-password" style="max-width: 18rem">
+      <div><button type="submit" data-test="second-enter">{{ T.enter }}</button></div>
+      <p class="error" id="login-error" hidden>{{ T.bad_credentials }}</p>
+    </form>
+  </section>
+  <section id="inbox-box" hidden>
+    <h2>{{ T.inbox }} <button class="plain" id="refresh">{{ T.refresh }}</button></h2>
+    <div id="inbox" data-test="second-inbox"></div>
+  </section>
+  <section id="case-box" hidden>
+    <h2>{{ T.case_file }}</h2>
+    <p class="muted">{{ T.case_file_note }}</p>
+    <div id="case" data-test="second-case"></div>
+    <div id="answer-box">
+      <h2 style="margin-top: 1rem">{{ T.answer_title }}</h2>
+      <p class="muted">{{ T.answer_note }}</p>
+      <label for="report-title">{{ T.report_title }}</label><input id="report-title">
+      <label for="report-text">{{ T.report_text }}</label><textarea id="report-text" rows="4"></textarea>
+      <button id="send" data-test="second-send">{{ T.send }}</button>
+    </div>
+    <p id="result" data-test="second-result"></p>
+  </section>
+</main>
+{{ T|json_script:"strings" }}
+<script>
+const T = JSON.parse(document.getElementById('strings').textContent)
+const $ = (id) => document.getElementById(id)
+const HEADERS = { 'X-Requested-With': 'casefile', 'Content-Type': 'application/json' }
+let current = null
+function element(tag, text, attributes = {}) {
+  const node = document.createElement(tag)
+  if (text != null) node.textContent = text
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value)
+  return node
+}
+async function call(method, path, body) {
+  const answer = await fetch(path, { method, headers: HEADERS, body: body ? JSON.stringify(body) : undefined })
+  const data = await answer.json().catch(() => ({}))
+  if (!answer.ok) throw new Error(data.message || T.error)
+  return data
+}
+function signedIn(user) {
+  $('login-box').hidden = Boolean(user)
+  $('inbox-box').hidden = !user
+  $('leave').hidden = !user
+  $('who').textContent = user ? user.name : ''
+  if (!user) $('case-box').hidden = true
+}
+async function inbox() {
+  const items = (await call('GET', '/api/inbox')).requests
+  const box = $('inbox')
+  box.replaceChildren()
+  if (!items.length) { box.append(element('p', T.empty, { class: 'muted' })); return }
+  const table = element('table')
+  const head = element('tr')
+  for (const title of [T.from, T.what, T.purpose, T.status, '']) head.append(element('th', title))
+  table.append(head)
+  for (const item of items) {
+    const row = element('tr')
+    row.append(element('td', item.asking.name), element('td', item.what), element('td', item.purpose), element('td', T['status_' + item.status] || item.status))
+    const cell = element('td')
+    const button = element('button', T.open, { class: 'plain', 'data-test': `second-open-${item.status}` })
+    button.addEventListener('click', () => open(item))
+    cell.append(button)
+    row.append(cell)
+    table.append(row)
+  }
+  box.append(table)
+}
+async function open(item) {
+  current = item
+  $('result').textContent = ''
+  $('case-box').hidden = false
+  const box = $('case')
+  box.replaceChildren(element('p', '…', { class: 'muted' }))
+  try {
+    const data = await call('GET', `/api/requests/${item.id}?purpose=${encodeURIComponent(item.purpose)}`)
+    box.replaceChildren(element('p', `${data.case_file.procedimiento ? data.case_file.procedimiento.nombre : ''} · ${data.case_file.identificador || item.case_file}`))
+    const table = element('table')
+    for (const document_ of data.documents) {
+      const row = element('tr')
+      row.append(element('td', document_.title), element('td', document_.type, { class: 'muted' }), element('td', document_.state, { class: 'muted' }))
+      const cell = element('td')
+      const check = element('button', T.read, { class: 'plain', 'data-test': 'second-read' })
+      const verdict = element('div', null, { class: 'muted' })
+      check.addEventListener('click', async () => {
+        const path = `/api/requests/${item.id}/documents/${encodeURIComponent(document_.uid)}?purpose=${encodeURIComponent(item.purpose)}`
+        const answer = await fetch(path)
+        if (!answer.ok) { verdict.textContent = T.error; verdict.className = 'error'; return }
+        const result = JSON.parse(answer.headers.get('X-Check'))
+        const signatures = result.signatures.length ? result.signatures.map((s) => `${s.signer}: ${s.valid && s.trusted ? T.signature_ok : T.signature_bad}`).join('; ') : T.no_signatures
+        verdict.textContent = `${result.matches_index ? T.check_ok : T.check_bad} · ${signatures}`
+        verdict.className = result.matches_index ? 'ok' : 'error'
+        const link = element('a', ` ${T.view}`, { href: URL.createObjectURL(await answer.blob()), target: '_blank', style: 'color: #35c28e' })
+        verdict.append(link)
+      })
+      cell.append(check, verdict)
+      row.append(cell)
+      table.append(row)
+    }
+    box.append(element('p', T.documents, { class: 'muted' }), table)
+  } catch (failure) { box.replaceChildren(element('p', failure.message, { class: 'error' })) }
+  $('answer-box').hidden = item.status !== 'open'
+  if (item.status !== 'open') $('result').textContent = `${T.already} ${item.answer_document}`
+}
+$('send').addEventListener('click', async () => {
+  $('send').disabled = true
+  try {
+    const data = await call('POST', `/api/requests/${current.id}/answer`, { title: $('report-title').value, text: $('report-text').value })
+    $('result').textContent = `${T.sent} ${data.index_number}.`
+    $('result').className = 'ok'
+    $('answer-box').hidden = true
+    await inbox()
+  } catch (failure) { $('result').textContent = failure.message; $('result').className = 'error' } finally { $('send').disabled = false }
+})
+$('login').addEventListener('submit', async (event) => {
+  event.preventDefault()
+  try {
+    const data = await call('POST', '/api/session', { username: $('username').value, password: $('password').value })
+    $('login-error').hidden = true
+    signedIn(data.user)
+    await inbox()
+  } catch (failure) { $('login-error').hidden = false }
+})
+$('leave').addEventListener('click', async () => { await fetch('/api/session', { method: 'DELETE', headers: HEADERS }); signedIn(null) })
+$('refresh').addEventListener('click', inbox)
+call('GET', '/api/session').then((data) => { signedIn(data.user); if (data.user) inbox() })
+</script>
+<script>
+// The language is one cookie, shared by the services of the demonstration.
+document.querySelectorAll('[data-lang]').forEach((button) => {
+  if (button.dataset.lang === '{{ LANG }}') button.setAttribute('aria-current', 'true')
+  button.addEventListener('click', () => {
+    document.cookie = `lang=${button.dataset.lang}; path=/; max-age=31536000; samesite=lax`
+    location.replace(location.href)
+  })
+})
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Runtime packages of the prototype. Installed only into project/.venv.
+# Versions are pinned in requirements.lock, written by `pip freeze` after a
+# verified install.
+Django>=5.1,<5.3
+jsonschema>=4.23
+cryptography>=43
+pyHanko>=0.25
+reportlab>=4.2
+httpx>=0.27
+dj-database-url>=2.2
+psycopg[binary]>=3.2
+gunicorn>=23
+whitenoise>=6.7
+python-ulid>=3.0
+PyJWT>=2.9
+# The companion and the MCP connector
+pypdf>=5
+mcp>=2.3,<3
+django-oauth-toolkit>=3.4
+uvicorn>=0.30

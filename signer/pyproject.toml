@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "casefile-signer"
+version = "0.1.0.dev0"
+description = "Signing PDFs with a body's seal through the signing service, and checking them"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = ["pyHanko>=0.25", "httpx>=0.27", "casefile-connector"]
+
+[tool.setuptools.packages.find]
+include = ["casefile_signer*"]

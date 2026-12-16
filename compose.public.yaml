@@ -1,0 +1,36 @@
+# The demonstration on one public machine (prototype D41): the four containers
+# and PostgreSQL of compose.services.yaml, with a proxy in front that gives
+# each service its public name over HTTPS. Only the proxy is reachable from
+# outside; the services' own ports are not published.
+#
+#   docker compose -f compose.services.yaml -f compose.public.yaml up -d --build
+#
+# deploy/PUBLISH.md has the whole sequence.
+services:
+  postgres:
+    ports: !reset []
+  node:
+    ports: !reset []
+  signing:
+    ports: !reset []
+  manager:
+    ports: !reset []
+  second:
+    ports: !reset []
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [manager, node, signing, second]
+    env_file: ${DEPLOY_DIR:-./var/deploy}/proxy.env
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${DEPLOY_DIR:-./var/deploy}/sites:/etc/caddy/sites:ro
+      - ${WWW_DIR:-./var/www}:/srv/www:ro
+      - proxy-data:/data          # the certificates: keep this volume
+      - proxy-config:/config
+volumes:
+  proxy-data:
+  proxy-config:

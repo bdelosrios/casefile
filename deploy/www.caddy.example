@@ -1,0 +1,15 @@
+# A plain page for the domain itself, served by the same proxy (prototype
+# D42). Copy to var/deploy/sites/www.caddy, put the page in var/www/
+# (index.html and whatever it needs), and restart the proxy:
+#   docker compose -f compose.services.yaml -f compose.public.yaml restart proxy
+dpi-a.com {
+	tls {$CADDY_TLS}
+	encode zstd gzip
+	root * /srv/www
+	file_server
+}
+
+www.dpi-a.com {
+	tls {$CADDY_TLS}
+	redir https://dpi-a.com{uri} permanent
+}

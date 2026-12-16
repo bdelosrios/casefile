@@ -1,0 +1,23 @@
+Open case-file manager and exchange node
+Copyright 2026 Boris de los Ríos and contributors
+
+This repository holds parts under two licences.
+
+GNU Affero General Public License, version 3 (file LICENSE):
+  the exchange node and the signing service (central/), the case-file manager
+  (manager/) and its screens (web/), and everything else that is not listed
+  below. Whoever runs a modified version of these for others, installed or
+  as a hosted service, must offer those users the modified source.
+
+Apache License, version 2.0 (file LICENSE-APACHE, and the LICENSE file inside
+each of these folders):
+  the exchange format and its validator (format/), the reference connector
+  (connector/), the signing library (signer/) and the example of a second
+  system (examples/second-system/). Any system, open or closed, may embed
+  these to connect to a node.
+
+Documents, and the schemas of the exchange format as a specification, may
+also be used under Creative Commons Attribution 4.0 International.
+
+A system that exchanges case files with the node through its public interface
+is a separate program and is not covered by the licence of the node.

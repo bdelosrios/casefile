@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://casefile.dpi-a.com/format/0.1-draft/expediente.schema.json",
+  "title": "Case file: expediente.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formato",
+    "identificador",
+    "iuie",
+    "organismo_titular",
+    "procedimiento",
+    "materia",
+    "estado",
+    "creado_en",
+    "concierne_a",
+    "nivel_acceso"
+  ],
+  "properties": {
+    "formato": {
+      "const": "0.1-draft",
+      "description": "Version of this format. Ours (ADR 0003)."
+    },
+    "identificador": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9-]{1,30}\\.[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "Identifier unique across the State: code of the creating body, a dot, a ULID. Ours (ADR 0005)."
+    },
+    "iuie": {
+      "type": "string",
+      "description": "Institutional identifier, unique within the body. Source: DS 10, art. 2 no. 10 and art. 18; guide, MGDEE1_1."
+    },
+    "organismo_titular": {
+      "type": "object",
+      "required": [
+        "codigo",
+        "nombre"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "codigo": {
+          "type": "string",
+          "description": "Code of the body. Source: DS 10, art. 8."
+        },
+        "nombre": {
+          "type": "string"
+        }
+      },
+      "description": "The body that holds the case file. Source: DS 10, art. 7; guide, group 5."
+    },
+    "unidad": {
+      "type": "string",
+      "description": "Unit in charge inside the body."
+    },
+    "procedimiento": {
+      "type": "object",
+      "required": [
+        "codigo",
+        "nombre"
+      ],
+      "additionalProperties": false,
+      "description": "The procedure. Source: DS 10, art. 8; guide, group 9 (code of the State's catalogue of procedures).",
+      "properties": {
+        "codigo": {
+          "type": "string"
+        },
+        "nombre": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string",
+          "description": "Version of the procedure file the case file follows. Ours (companion CD5)."
+        }
+      }
+    },
+    "materia": {
+      "type": "string",
+      "description": "Subject. Source: guide, group 2."
+    },
+    "estado": {
+      "enum": [
+        "en_tramite",
+        "terminado"
+      ],
+      "description": "Source: guide, group 1."
+    },
+    "creado_en": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+      "description": "Date and time in UTC+00:00. Source: DS 10 of 2023, art. 9."
+    },
+    "concierne_a": {
+      "type": "object",
+      "required": [
+        "nadie_en_particular",
+        "personas"
+      ],
+      "additionalProperties": false,
+      "description": "Whom the case file or document concerns, asked at creation. Ours (prototype D35).",
+      "properties": {
+        "nadie_en_particular": {
+          "type": "boolean"
+        },
+        "personas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "identificador",
+              "nombre",
+              "relacion"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "identificador": {
+                "type": "string"
+              },
+              "nombre": {
+                "type": "string"
+              },
+              "relacion": {
+                "enum": [
+                  "para",
+                  "en_representacion_de"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "organismos_relacionados": {
+      "type": "array",
+      "description": "Other bodies related to the case file. Source: guide, group 5.",
+      "items": {
+        "type": "object",
+        "required": [
+          "codigo",
+          "nombre",
+          "relacion"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "relacion": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "nivel_acceso": {
+      "enum": [
+        "publico",
+        "reservado"
+      ],
+      "description": "Source: guide, group 8."
+    },
+    "metadatos": {
+      "type": "object",
+      "description": "Free metadata defined by the body."
+    }
+  }
+}

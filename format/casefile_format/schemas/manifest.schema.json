@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://casefile.dpi-a.com/format/0.1-draft/manifest.schema.json",
+  "title": "Manifest: manifest.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formato",
+    "expediente",
+    "titular",
+    "generado_en",
+    "archivos"
+  ],
+  "description": "Hash of every file of the package, sealed by the holder. Ours.",
+  "properties": {
+    "formato": {
+      "const": "0.1-draft"
+    },
+    "expediente": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9-]{1,30}\\.[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "titular": {
+      "type": "object",
+      "required": [
+        "codigo",
+        "nombre"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "codigo": {
+          "type": "string",
+          "description": "Code of the body. Source: DS 10, art. 8."
+        },
+        "nombre": {
+          "type": "string"
+        }
+      }
+    },
+    "generado_en": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+      "description": "Date and time in UTC+00:00. Source: DS 10 of 2023, art. 9."
+    },
+    "archivos": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "description": "Path inside the package to the SHA-256 of the file."
+    },
+    "sello": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algoritmo",
+        "clave_publica",
+        "firma"
+      ],
+      "description": "Signature of the holder over the canonical form of the manifest without this key.",
+      "properties": {
+        "algoritmo": {
+          "const": "Ed25519"
+        },
+        "clave_publica": {
+          "type": "string"
+        },
+        "firma": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,62 @@
+# The shape of a deployment: four services in four containers, each with its
+# own database in PostgreSQL and its own secrets. First write the configuration:
+#
+#   .venv/bin/python scripts/deploy_config.py var/deploy --http \
+#     --manager http://127.0.0.1:8000 http://manager:8080 \
+#     --node    http://127.0.0.1:8001 http://node:8080 \
+#     --signing http://127.0.0.1:8002 http://signing:8080 \
+#     --second  http://127.0.0.1:8003 http://second:8080
+#   docker compose -f compose.services.yaml up --build
+x-service: &service
+  build: .
+  image: casefile-prototype
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: local-only
+    volumes:
+      - ./deploy/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pg-data:/var/lib/postgresql/data
+    ports: ["127.0.0.1:55432:5432"]   # this machine only, to run the tests on PostgreSQL
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      retries: 30
+  node:
+    <<: *service
+    env_file: ${DEPLOY_DIR:-./var/deploy}/node.env
+    environment:
+      NODE_DATABASE_URL: postgres://node:local-only@postgres/node
+    volumes: ["${DEPLOY_DIR:-./var/deploy}/node.setup.json:/config/node.setup.json:ro"]
+    ports: ["8001:8080"]
+  signing:
+    <<: *service
+    env_file: ${DEPLOY_DIR:-./var/deploy}/signing.env
+    environment:
+      SIGNING_DATABASE_URL: postgres://signing:local-only@postgres/signing
+    volumes: ["${DEPLOY_DIR:-./var/deploy}/signing.setup.json:/config/signing.setup.json:ro"]
+    ports: ["8002:8080"]
+  manager:
+    <<: *service
+    env_file: ${DEPLOY_DIR:-./var/deploy}/manager.env
+    environment:
+      MANAGER_DATABASE_URL: postgres://manager:local-only@postgres/manager
+    volumes:
+      - ${DEPLOY_DIR:-./var/deploy}/manager.setup.json:/config/manager.setup.json:ro
+      - ${DATA_DIR:-./var/data}/manager:/data
+    ports: ["8000:8080"]
+  second:
+    <<: *service
+    env_file: ${DEPLOY_DIR:-./var/deploy}/second.env
+    environment:
+      SECOND_DATABASE_URL: postgres://second:local-only@postgres/second
+    volumes:
+      - ${DEPLOY_DIR:-./var/deploy}/second.setup.json:/config/second.setup.json:ro
+      - ${DATA_DIR:-./var/data}/second:/data
+    ports: ["8003:8080"]
+volumes:
+  pg-data:

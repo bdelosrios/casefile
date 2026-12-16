@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "casefile-format"
+version = "0.1.0.dev0"
+description = "Exchange format for electronic case files (draft 0.1) and its validator"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = ["jsonschema>=4.23", "cryptography>=43", "python-ulid>=3.0"]
+
+[project.scripts]
+casefile-validate = "casefile_format.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["casefile_format*"]
+
+[tool.setuptools.package-data]
+casefile_format = ["schemas/*.json", "locale/*.json"]
