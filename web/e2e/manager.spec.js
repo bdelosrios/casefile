@@ -294,3 +294,21 @@ test('leaving works after the session has ended on the server', async ({ page, c
   await expect(page).toHaveURL(/\/ingresar/)
   await expect(page.getByTestId('notice')).toContainText('Debe iniciar sesión')
 })
+
+test('a case file created before the procedures arrive still gets its procedure', async ({ page }) => {
+  // The list of procedures answers late, as on a slow host (T23).
+  await page.route('**/api/procedures', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2500))
+    await route.continue()
+  })
+  await page.goto('/ingresar')
+  await page.getByTestId('sample-carla').click()
+  await page.getByTestId('enter').click()
+  await page.getByTestId('new-case-file').click()
+  await page.locator('input[name=subject]').fill('Patente pedida antes de que llegue la lista')
+  await page.getByTestId('concern-SIM-0000001').click()
+  await page.getByTestId('create').click()
+  await expect(page.getByTestId('case-file-subject')).toHaveText(/antes de que llegue/)
+  await page.getByTestId('tab-checklist').click()
+  await expect(page.getByTestId('requirement-R1')).toBeVisible()
+})

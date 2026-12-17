@@ -22,7 +22,10 @@ async function refresh() {
     procedures.value = (await api.get('/api/procedures')).procedimientos.filter((p) => p.publicada)
   } catch (error) { fail(error) }
 }
-function open() {
+async function open() {
+  // The form can be opened before the first load has answered: wait for the
+  // procedures, or the case file would be created without one.
+  if (!procedures.value.length) await refresh()
   form.unit = session.user.units[0] && session.user.units[0].id
   form.procedure = procedures.value[0] ? procedures.value[0].codigo : null
   creating.value = true

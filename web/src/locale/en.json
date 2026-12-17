@@ -349,7 +349,7 @@
     "intro": "You can connect your own assistant to the manager with the MCP protocol. The assistant acts in your name and sees only what you can see. You or your body choose the model: it can be a commercial one or an open one operated by the State.",
     "disabled": "The administration of your body has not enabled the connection of assistants.",
     "address": "Address of the connector",
-    "oauth_note": "In claude.ai: Connectors, Add custom connector, and paste the address. You will be asked to sign in to the manager and to authorize. Not yet verified against claude.ai: it requires a public address.",
+    "oauth_note": "In claude.ai: Connectors, Add custom connector, and paste the address. You will be asked to sign in to the manager and to authorize. This sign-in has not yet been verified against claude.ai; the connection code below has been used with a real assistant.",
     "code_title": "Connection code",
     "code_note": "For clients that accept an authorization header, such as Claude Code. The code is yours: whoever has it acts in your name.",
     "name": "Name of the connection",

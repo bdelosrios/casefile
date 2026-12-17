@@ -349,7 +349,7 @@
     "intro": "Puede conectar su propio asistente al gestor con el protocolo MCP. El asistente actúa en su nombre y solo ve lo que usted puede ver. El modelo lo elige usted o su organismo: puede ser uno comercial o uno abierto que el Estado opere.",
     "disabled": "La administración de su organismo no ha habilitado la conexión de asistentes.",
     "address": "Dirección del conector",
-    "oauth_note": "En claude.ai: Conectores, Agregar conector personalizado, y pegue la dirección. Se le pedirá ingresar al gestor y autorizar. No verificado aún contra claude.ai: requiere una dirección pública.",
+    "oauth_note": "En claude.ai: Conectores, Agregar conector personalizado, y pegue la dirección. Se le pedirá ingresar al gestor y autorizar. Este ingreso aún no se ha verificado contra claude.ai; el código de conexión de más abajo sí se ha usado con un asistente real.",
     "code_title": "Código de conexión",
     "code_note": "Para clientes que aceptan un encabezado de autorización, como Claude Code. El código es suyo: quien lo tenga actúa en su nombre.",
     "name": "Nombre de la conexión",
