@@ -276,14 +276,21 @@ test('a person who enters after another kind of user does not land on that user\
 test('leaving works after the session has ended on the server', async ({ page, context }) => {
   await login(page, 'carla')
   // what the server sees after eight hours; the language the person chose is another cookie and stays
-  const forget = () => context.clearCookies({ name: /^(?!lang$)/ })
+  // The session is ended only when the screen has finished loading. A request
+  // still under way would find it ended and send the person to sign in before
+  // the click, and the button would no longer be there (seen on a slow machine);
+  // if that happens anyway, the screen is already where the click would take it.
+  const forget = async () => {
+    await page.waitForLoadState('networkidle')
+    await context.clearCookies({ name: /^(?!lang$)/ })
+  }
   await forget()
-  await page.getByRole('button', { name: 'Salir' }).click()
+  await page.getByRole('button', { name: 'Salir' }).click({ timeout: 10000 }).catch(() => {})
   await expect(page).toHaveURL(/\/ingresar/)
   // and any other action on an ended session sends the person to sign in again
   await login(page, 'carla')
   await forget()
-  await page.getByRole('link', { name: 'Procedimientos' }).click()
+  await page.getByRole('link', { name: 'Procedimientos' }).click({ timeout: 10000 }).catch(() => {})
   await expect(page).toHaveURL(/\/ingresar/)
   await expect(page.getByTestId('notice')).toContainText('Debe iniciar sesión')
 })

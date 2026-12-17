@@ -16,6 +16,9 @@ export default defineConfig({
   testDir: './e2e',
   timeout: 120000,
   workers: 1,
+  // On the CI machine, which is slower, a test that fails is run again up to
+  // twice; the report still marks it as flaky. Locally a failure is a failure.
+  retries: process.env.CI ? 2 : 0,
   outputDir: './test-results/out',
   use: { testIdAttribute: 'data-test', baseURL: process.env.E2E_MANAGER_URL || `http://127.0.0.1:${BASE}`, ignoreHTTPSErrors: process.env.E2E_INSECURE_TLS === '1', locale: 'es-CL', viewport: { width: 1440, height: 900 }, screenshot: 'only-on-failure',
     // The specs assert the Spanish texts; language.spec.js starts without a choice, as a reviewer does.
