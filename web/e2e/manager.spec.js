@@ -169,8 +169,12 @@ test('the administrator edits a procedure in a form that shows everything stored
   await expect(page.getByTestId('editor-sources')).toContainText('Decreto 102 de 2002')
   await page.getByTestId('read-source-decreto-102-2002').click()
   await expect(page.getByTestId('source-text')).toContainText('Artículo 3.-')
-  await page.keyboard.press('Escape')
-  await expect(page.getByTestId('source-text')).toHaveCount(0)
+  // the key closes the text once the dialog has taken the focus; on a slow
+  // machine one press can arrive before that, so it is pressed until it closes
+  await expect(async () => {
+    await page.keyboard.press('Escape')
+    await expect(page.getByTestId('source-text')).toHaveCount(0, { timeout: 1000 })
+  }).toPass({ timeout: 15000 })
   await page.screenshot({ path: SHOTS + '12-procedure-editor.png', fullPage: true })
 
   // a quote that is not in the legal text is marked where it is, and nothing is saved
